@@ -1,0 +1,26 @@
+# ── 敏感信息 ──
+.env
+
+# ── 数据目录（太大，不上 Git） ──
+chroma_db/
+hf_cache/
+消防法律及技术文档大全/
+消防队案件信息/
+
+# ── Python ──
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# ── 临时文件 ──
+ingest_checkpoint.json
+ingest_chunks.pkl
+
+# ── 系统 ──
+.DS_Store
+Thumbs.db
+
+# ── Docker ──
+.dockerignore

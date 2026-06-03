@@ -1,0 +1,51 @@
+# ─────────────────────────────────────────────
+# docker-compose.yml — FireWise + FireReg-KB
+# ─────────────────────────────────────────────
+# 双容器一键启动：
+#   docker compose up -d          # 后台启动两个服务
+#   docker compose logs -f        # 同时看两个日志
+#   docker compose ps             # 查看运行状态
+#   docker compose down           # 停止
+# ─────────────────────────────────────────────
+# 访问：
+#   http://localhost:8501          → FireWise Web UI
+#   http://localhost:8000/search?q=消防水泵  → FireReg-KB API
+# ─────────────────────────────────────────────
+
+services:
+  # ── 服务 1：FireWise 问答系统 ──
+  firewise:
+    build:
+      context: .            # 用当前目录（E:\FireWise）的 Dockerfile
+    container_name: firewise
+    ports:
+      - "8501:8501"         # 浏览器访问 http://localhost:8501
+    volumes:
+      - ./chroma_db:/app/chroma_db         # ⭐ 向量库（456MB）
+      - ./hf_cache:/app/hf_cache           # ⭐ bge-m3 模型 ~2.2GB（FireWise 专用）
+      - ./.env:/app/.env                   # ⭐ API Key
+    environment:
+      # 指向 FireReg-KB 容器（Docker 内部网络，容器名就是域名）
+      - CUSTOM_API_URL=http://fire-reg-kb:8000/search
+    env_file:
+      - .env
+    restart: unless-stopped
+    depends_on:
+      - fire-reg-kb         # 等待检索服务先启动
+
+  # ── 服务 2：FireReg-KB 检索 API ──
+  fire-reg-kb:
+    build:
+      context: ../FireReg-KB   # 用 FireReg-KB 项目的 Dockerfile
+    container_name: fire-reg-kb
+    ports:
+      - "8000:8000"         # 直接访问 API 调试
+    volumes:
+      # 挂载已构建好的索引（FAISS + BM25）
+      - ../FireReg-KB/output/index:/app/output/index
+      # ⭐ bge-small-zh-v1.5 模型 ~33MB（FireReg-KB 专用，注意不是 bge-m3！）
+      - /c/Users/hasee/.cache/huggingface/hub/models--BAAI--bge-small-zh-v1.5:/root/.cache/huggingface/hub/models--BAAI--bge-small-zh-v1.5
+    environment:
+      - INDEX_PATH=/app/output/index
+      - HF_HUB_OFFLINE=1    # 禁止联网下载，全靠上面挂载的模型
+    restart: unless-stopped

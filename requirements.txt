@@ -1,0 +1,17 @@
+python-dotenv
+requests
+llama-index-core
+llama-index-readers-file
+llama-index-embeddings-huggingface
+llama-index-vector-stores-chroma
+chromadb
+sentence-transformers
+langchain
+langchain-chroma
+langchain-community
+langchain-openai
+langgraph
+streamlit
+pypdf
+python-docx
+python-pptx

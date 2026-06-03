@@ -1,0 +1,33 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(\"E:\\\\anaconda3\\\\envs\\\\xiaofangRAGdemo\\\\python\" -m pip install python-dotenv chromadb streamlit -q)",
+      "Bash(\"E:\\\\anaconda3\\\\envs\\\\xiaofangRAGdemo\\\\python\" -m pip install llama-index-core llama-index-readers-file llama-index-embeddings-ollama llama-index-vector-stores-chroma langchain langchain-chroma langchain-community langchain-openai langgraph -q)",
+      "Bash(E:\\\\anaconda3\\\\envs\\\\xiaofangRAGdemo\\\\python *)",
+      "Bash(\"E:\\\\anaconda3\\\\envs\\\\xiaofangRAGdemo\\\\python\" ingest.py)",
+      "Bash(\"E:\\\\anaconda3\\\\envs\\\\xiaofangRAGdemo\\\\python\" -m pip install python-pptx pypdf docx2txt -q)",
+      "Bash(rm -rf \"E:\\\\FireWise\\\\chroma_db\")",
+      "Bash(rm -f \"E:\\\\FireWise\\\\ingest_checkpoint.json\")",
+      "Bash(\"E:\\\\anaconda3\\\\envs\\\\xiaofangRAGdemo\\\\python\" -u ingest.py)",
+      "Bash(\"E:\\\\anaconda3\\\\envs\\\\xiaofangRAGdemo\\\\python\" rag_engine.py)",
+      "Bash(\"E:\\\\anaconda3\\\\envs\\\\xiaofangRAGdemo\\\\python\" agent.py)",
+      "Bash(\"E:\\\\anaconda3\\\\envs\\\\xiaofangRAGdemo\\\\python\" -m streamlit run app.py --server.port 8501)",
+      "Bash(\"E:\\\\anaconda3\\\\envs\\\\xiaofangRAGdemo\\\\Scripts\\\\streamlit\" run *)",
+      "Bash(python3 *)",
+      "Bash(python *)",
+      "Read(//c/Users/hasee/AppData/Local/Programs/**)",
+      "Read(//c/Users/hasee/AppData/Local/Microsoft/WindowsApps/**)",
+      "Read(//c/Users/**)",
+      "Bash(where edge *)",
+      "Bash(where msedge *)",
+      "Bash(where python *)",
+      "Bash(powershell -Command \"Get-Command -Name '*tts*' -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source\")",
+      "Bash(\"E:\\\\anaconda3\\\\envs\\\\xiaofangRAGdemo\\\\python\" -m pip list)",
+      "Bash(powershell *)",
+      "Bash(conda env *)",
+      "Bash(E:/anaconda3/envs/xiaofangRAGdemo/python *)",
+      "Bash(docker compose *)",
+      "Bash(curl -s http://localhost:8000/health)"
+    ]
+  }
+}
