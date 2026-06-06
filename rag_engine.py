@@ -4,6 +4,14 @@ ChromaDB / 自建FAISS+BM25 双检索 + DeepSeek LLM 生成
 返回统一结构体: {answer, sources, retrieval_time}
 同时提供元数据查询（分类统计、文档列表、文档摘要）
 """
+# ── ChromaDB sqlite3 兼容补丁（Docker 环境必需） ──
+import sys
+try:
+    import pysqlite3
+    sys.modules["sqlite3"] = pysqlite3
+except ImportError:
+    pass
+
 import os
 import json
 import time
@@ -290,10 +298,16 @@ def summarize_document_query(file_name: str, kb_mode: str = "chroma") -> str:
 
 # ── 检索 + LLM ──
 
+_chroma_retriever = None
+
 def _build_retriever(kb_mode: str = "chroma"):
+    global _chroma_retriever
     if kb_mode == "custom":
         logger.info(f"使用自建知识库: {config.CUSTOM_API_URL}")
         return HTTPRetriever(api_url=config.CUSTOM_API_URL, top_k=config.RETRIEVER_K)
+
+    if _chroma_retriever is not None:
+        return _chroma_retriever
 
     embeddings = HuggingFaceEmbeddings(
         model_name=config.EMBED_MODEL,
@@ -305,7 +319,9 @@ def _build_retriever(kb_mode: str = "chroma"):
         embedding_function=embeddings,
         persist_directory=config.CHROMA_PERSIST_DIR,
     )
-    return vector_store.as_retriever(search_kwargs={"k": config.RETRIEVER_K})
+    _chroma_retriever = vector_store.as_retriever(search_kwargs={"k": config.RETRIEVER_K})
+    logger.info("Chroma retriever 已缓存（全局单例）")
+    return _chroma_retriever
 
 
 def _build_llm():

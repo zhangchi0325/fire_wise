@@ -8,11 +8,8 @@ BASE_DIR = os.path.dirname(__file__)
 # HuggingFace 缓存目录
 os.environ["HF_HOME"] = os.path.join(BASE_DIR, "hf_cache")
 
-# Embedding — 本地已下载，直接指路径，不走网络
-EMBED_MODEL = os.getenv(
-    "EMBED_MODEL",
-    os.path.join(BASE_DIR, "hf_cache", "BAAI", "bge-m3"),
-)
+# Embedding — 使用 HuggingFace 模型 ID，sentence-transformers 从 HF_HOME 缓存加载
+EMBED_MODEL = os.getenv("EMBED_MODEL", "BAAI/bge-m3")
 EMBED_DEVICE = os.getenv("EMBED_DEVICE", "cuda")
 
 # DeepSeek

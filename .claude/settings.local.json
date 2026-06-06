@@ -27,7 +27,9 @@
       "Bash(conda env *)",
       "Bash(E:/anaconda3/envs/xiaofangRAGdemo/python *)",
       "Bash(docker compose *)",
-      "Bash(curl -s http://localhost:8000/health)"
+      "Bash(curl -s http://localhost:8000/health)",
+      "Bash(tar *)",
+      "Bash(/e/anaconda3/python.exe c:/Users/hasee/AppData/Local/Temp/ssh_helper.py \"cat /root/workspace/FireWise/.env 2>/dev/null\")"
     ]
   }
 }

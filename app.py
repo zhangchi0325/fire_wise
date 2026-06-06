@@ -1,6 +1,14 @@
 """
 Streamlit Web UI — 消防法规智能问答系统
 """
+# ── 必须在任何其他 import 之前修复 sqlite3（ChromaDB 要求 >= 3.35.0） ──
+import sys
+try:
+    import pysqlite3
+    sys.modules["sqlite3"] = pysqlite3
+except ImportError:
+    pass
+
 import hashlib
 import html
 import logging
@@ -10,6 +18,21 @@ import subprocess
 from pathlib import Path
 
 import streamlit as st
+
+# ── 简易访问密码（从 .env 读取，没有则默认关闭） ──
+if not st.session_state.get("authenticated"):
+    password = os.getenv("APP_PASSWORD", "")
+    if password:
+        with st.container():
+            st.title("🔒  FireWise 消防法规问答系统")
+            st.text_input("请输入访问密码", type="password", key="pw_input")
+            if st.button("登录"):
+                if st.session_state.pw_input == password:
+                    st.session_state.authenticated = True
+                    st.rerun()
+                else:
+                    st.error("密码错误")
+        st.stop()
 
 import config
 from agent import run_agent

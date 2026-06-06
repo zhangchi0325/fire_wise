@@ -1,41 +1,43 @@
-# ─────────────────────────────────────────────
-# Dockerfile — FireWise 消防法规智能问答系统
-# ─────────────────────────────────────────────
-# 用法：
-#   构建镜像：docker build -t firewise .
-#   运行容器：见 docker-compose.yml 或 DOCKER_VOLUMES.md
-#
-# 国内加速要点：
-#   ① Docker Desktop → Settings → Docker Engine → registry-mirrors 加 docker.1ms.run
-#   ② APT 源 → 替换为中科大镜像（第 3 层）
-#   ③ PyPI 源 → 替换为清华镜像（第 5 层）
-# ─────────────────────────────────────────────
-
-FROM python:3.10-slim
+# ── 第 1 层：基础镜像 ──
+FROM python:3.10-slim-bookworm
 
 ENV LANG=C.UTF-8
 
-# ── 第 3 层：国内 APT 源 + 编译工具 ──
-# 把 Debian 的 APT 源换成中科大镜像，否则 apt-get 卡死
-RUN sed -i "s@http://deb.debian.org@https://mirrors.ustc.edu.cn@g" /etc/apt/sources.list.d/debian.sources 2>/dev/null || true
+# ── 第 2 层：APT 源 + 编译工具 + SSL 修复 ──
+# 1. 将默认源地址替换为阿里云镜像（兼容 Bookworm 的新旧配置文件）
+RUN sed -i 's/deb.debian.org/mirrors.aliyun.com/g' /etc/apt/sources.list.d/debian.sources && \
+    sed -i 's/security.debian.org/mirrors.aliyun.com/g' /etc/apt/sources.list.d/debian.sources && \
+    echo "deb http://mirrors.aliyun.com/debian/ bookworm main non-free non-free-firmware" > /etc/apt/sources.list && \
+    echo "deb http://mirrors.aliyun.com/debian-security/ bookworm-security main non-free non-free-firmware" >> /etc/apt/sources.list
+
+# 安装编译依赖 + SSL 相关依赖（修复 CA 证书和 OpenSSL）
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    gcc \
-    g++ \
+    gcc g++ libgomp1 \
+    ca-certificates \
+    openssl \
+    libssl-dev \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
-# ── 第 4 层：requirements.txt（利用缓存） ──
+# ── 第 3 层：Python 依赖（关键优化区）──
+# 1. 先复制 requirements.txt
 COPY requirements.txt .
 
-# ── 第 5 层：国内 PyPI 源装依赖 ──
-RUN pip install --no-cache-dir \
-    -i https://pypi.tuna.tsinghua.edu.cn/simple \
-    -r requirements.txt
+# 2. 配置 pip 默认使用阿里云镜像源（简化后续命令，避免 HTTPS 问题）
+RUN mkdir -p /root/.pip && \
+    echo "[global]\nindex-url = https://mirrors.aliyun.com/pypi/simple/\n[install]\ntrusted-host = mirrors.aliyun.com" > /root/.pip/pip.conf
 
-# ── 第 6 层：项目代码 ──
+# 3. 安装 PyTorch CPU 版本（官方源，避免第三方源缺属性）
+RUN pip install --no-cache-dir torch==2.4.1 \
+    --index-url https://download.pytorch.org/whl/cpu && \
+    pip install --no-cache-dir -r requirements.txt \
+    -i https://pypi.tuna.tsinghua.edu.cn/simple
+
+RUN pip show sentence-transformers && python -c "import sentence_transformers; print('✅ OK')"
+    
+# ── 第 4 层：项目代码 ──
 COPY . .
 
 EXPOSE 8501
-
 CMD ["streamlit", "run", "app.py", "--server.port=8501", "--server.address=0.0.0.0"]
